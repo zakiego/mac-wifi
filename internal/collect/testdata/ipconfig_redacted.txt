@@ -1,0 +1,61 @@
+<dictionary> {
+  BSSID : <redacted>
+  ConnectionID : 1
+  IPv4 : <array> {
+    0 : <dictionary> {
+      Addresses : <array> {
+        0 : 192.168.18.146
+      }
+      ChildServiceID : LINKLOCAL-en1
+      ConfigMethod : DHCP
+      DHCP : <dictionary> {
+        LeaseExpirationTime : 11/28/2026 01:16:41
+        LeaseStartTime : 11/28/2026 00:16:41
+        Packet : op = BOOTREPLY
+htype = 1
+flags = 0x8000
+hlen = 6
+hops = 0
+ciaddr = 192.168.18.146
+yiaddr = 192.168.18.146
+siaddr = 0.0.0.0
+giaddr = 0.0.0.0
+options:
+Options count is 7
+dhcp_message_type (uint8): ACK 0x5
+server_identifier (ip): 192.168.18.1
+subnet_mask (ip): 255.255.255.0
+router (ip_mult): {192.168.18.1}
+domain_name_server (ip_mult): {192.168.18.1}
+end (none): 
+
+        State : BOUND
+      }
+      IsPublished : TRUE
+      Router : 192.168.18.1
+      RouterARPVerified : TRUE
+      ServiceID : 00000000-0000-0000-0000-000000000001
+      SubnetMasks : <array> {
+        0 : 255.255.255.0
+      }
+    }
+    1 : <dictionary> {
+      ConfigMethod : LinkLocal
+      IsPublished : TRUE
+      ParentServiceID : 00000000-0000-0000-0000-000000000001
+      ServiceID : LINKLOCAL-en1
+    }
+  }
+  IPv6 : <array> {
+    0 : <dictionary> {
+      ConfigMethod : Automatic
+      IsPublished : FALSE
+      ServiceID : 00000000-0000-0000-0000-000000000001
+    }
+  }
+  InterfaceType : WiFi
+  LinkStatusActive : TRUE
+  NetworkID : <redacted>
+  SSID : <redacted>
+  Security : WPA2_PSK
+}

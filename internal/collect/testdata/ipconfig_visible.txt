@@ -1,0 +1,16 @@
+<dictionary> {
+  BSSID : a4:2b:b0:12:34:56
+  IPv4 : <array> {
+    0 : <dictionary> {
+      Addresses : <array> {
+        0 : 10.0.0.42
+      }
+      ConfigMethod : DHCP
+      Router : 10.0.0.1
+    }
+  }
+  InterfaceType : WiFi
+  LinkStatusActive : TRUE
+  SSID : CoffeeShop 6E
+  Security : WPA3_SAE
+}

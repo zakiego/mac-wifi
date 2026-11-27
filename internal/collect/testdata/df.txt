@@ -1,0 +1,15 @@
+Filesystem         1024-blocks      Used Available Capacity  Mounted on
+/dev/disk3s1s1       239362496  13340128   8327748    62%    /
+devfs                      198       198         0   100%    /dev
+/dev/disk3s6         239362496        24   8327748     1%    /System/Volumes/VM
+/dev/disk3s2         239362496  10555984   8327748    56%    /System/Volumes/Preboot
+/dev/disk3s4         239362496     28348   8327748     1%    /System/Volumes/Update
+/dev/disk1s2            512000      6164    494132     2%    /System/Volumes/xarts
+/dev/disk1s1            512000      6124    494132     2%    /System/Volumes/iSCPreboot
+/dev/disk1s3            512000       720    494132     1%    /System/Volumes/Hardware
+/dev/disk3s5         239362496 205218676   8327748    96%    /System/Volumes/Data
+map auto_home                0         0         0   100%    /System/Volumes/Data/home
+/dev/disk3s3         239362496   1486924   8327748    15%    /Volumes/Recovery
+OrbStack:/OrbStack    30212096  21354768   8857328    71%    /Users/someone/OrbStack
+/dev/disk5s1         976490576 412000000 564490576    43%    /Volumes/Backup Drive
+//guest@nas.local/share 1000000 500000 500000 50% /Volumes/share
