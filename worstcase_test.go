@@ -11,11 +11,11 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"mac-wifi-disk/internal/collect"
+	"mac-wifi/internal/collect"
 )
 
 // Worst-case data: the longest and oddest values real machines produce.
-// Set MAC_WIFI_DISK_SHOTS=<dir> to also write each render as a PNG.
+// Set MAC_WIFI_SHOTS=<dir> to also write each render as a PNG.
 
 func worstWiFi() collect.WiFi {
 	return collect.WiFi{
@@ -29,7 +29,7 @@ func worstWiFi() collect.WiFi {
 }
 
 func shoot(t *testing.T, tt *ui.Tester, name string) {
-	dir := os.Getenv("MAC_WIFI_DISK_SHOTS")
+	dir := os.Getenv("MAC_WIFI_SHOTS")
 	if dir == "" {
 		return
 	}

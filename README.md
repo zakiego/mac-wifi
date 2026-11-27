@@ -1,10 +1,8 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# mac-wifi-disk
+# mac-wifi
 
 A small native macOS Wi-Fi monitor: a window, a menu bar item and a CLI. It's written in Go with [MyGo](https://mygo.run) (native UI, no web view, no cgo).
-
-The name is historical. The app used to show disk usage too; that now lives in a separate project.
 
 ## What it shows
 
@@ -28,11 +26,11 @@ The app adds a status item to the menu bar: signal bars plus the RSSI (for examp
 The same binary works from the terminal:
 
 ```bash
-mac-wifi-disk status            # print the details and exit
-mac-wifi-disk status --json     # machine-readable
-mac-wifi-disk status --no-ping  # skip the latency checks
-mac-wifi-disk watch --every 5s  # one line per refresh until Ctrl-C
-mac-wifi-disk help
+mac-wifi status            # print the details and exit
+mac-wifi status --json     # machine-readable
+mac-wifi status --no-ping  # skip the latency checks
+mac-wifi watch --every 5s  # one line per refresh until Ctrl-C
+mac-wifi help
 ```
 
 `status` exits with 1 when Wi-Fi can't be read. Without a command, the binary opens the window and the menu bar item.
@@ -40,7 +38,7 @@ mac-wifi-disk help
 From a build, the binary is inside the bundle:
 
 ```bash
-build/darwin-arm64/mac-wifi-disk.app/Contents/MacOS/mac-wifi-disk status
+build/darwin-arm64/mac-wifi.app/Contents/MacOS/mac-wifi status
 ```
 
 ## How it gets the data
@@ -61,8 +59,8 @@ The collectors live in [`internal/collect`](internal/collect). Each parser is un
 You need Go. MyGo needs Go 1.27 or newer; with an older Go, `GOTOOLCHAIN=auto` downloads the right toolchain.
 
 ```bash
-git clone https://github.com/zakiego/mac-wifi-disk.git
-cd mac-wifi-disk
+git clone https://github.com/zakiego/mac-wifi.git
+cd mac-wifi
 
 # parsers, CLI and headless UI tests
 GOTOOLCHAIN=auto go vet ./... && GOTOOLCHAIN=auto go test ./...
@@ -72,14 +70,14 @@ GOTOOLCHAIN=auto go tool mygo dev
 
 # build the .app and .dmg into build/darwin-arm64/
 GOTOOLCHAIN=auto go tool mygo build -platform darwin/arm64
-open build/darwin-arm64/mac-wifi-disk.app
+open build/darwin-arm64/mac-wifi.app
 ```
 
 Use `-platform darwin/universal` for a build that runs on both Apple silicon and Intel Macs.
 
 The build is ad-hoc signed, not notarized. If macOS blocks a copy you downloaded, right-click the app and choose Open.
 
-Set `MAC_WIFI_DISK_DEBUG=1` to log each refresh to stderr. `MAC_WIFI_DISK_SHOTS=<dir> go test -run TestWorstCase .` writes worst-case renders of the window as PNGs.
+Set `MAC_WIFI_DEBUG=1` to log each refresh to stderr. `MAC_WIFI_SHOTS=<dir> go test -run TestWorstCase .` writes worst-case renders of the window as PNGs.
 
 ## Project layout
 

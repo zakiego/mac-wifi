@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"mac-wifi-disk/internal/collect"
+	"mac-wifi/internal/collect"
 )
 
 // fixtureCollector answers commands from internal/collect/testdata, so the

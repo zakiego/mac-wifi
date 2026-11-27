@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"mac-wifi-disk/internal/collect"
+	"mac-wifi/internal/collect"
 )
 
 // networkTitle is the one-line name of the connection state, shared by the

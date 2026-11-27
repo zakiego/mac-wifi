@@ -1,4 +1,4 @@
-module mac-wifi-disk
+module mac-wifi
 
 go 1.27.4
 

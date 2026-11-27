@@ -8,10 +8,10 @@ import (
 	"io"
 	"time"
 
-	"mac-wifi-disk/internal/collect"
+	"mac-wifi/internal/collect"
 )
 
-const cliUsage = `Usage: mac-wifi-disk [command] [flags]
+const cliUsage = `Usage: mac-wifi [command] [flags]
 
 Without a command, opens the window and the menu bar item.
 

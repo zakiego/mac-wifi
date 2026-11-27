@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"mac-wifi-disk/internal/collect"
+	"mac-wifi/internal/collect"
 )
 
 const (
@@ -18,9 +18,9 @@ const (
 	pingEvery = 3 // ping on every third Wi-Fi refresh (15 s)
 )
 
-// debug logs each refresh to stderr when MAC_WIFI_DISK_DEBUG is set, to
+// debug logs each refresh to stderr when MAC_WIFI_DEBUG is set, to
 // check a built app from the terminal.
-var debug = os.Getenv("MAC_WIFI_DISK_DEBUG") != ""
+var debug = os.Getenv("MAC_WIFI_DEBUG") != ""
 
 func main() {
 	col := collect.NewCollector(nil)

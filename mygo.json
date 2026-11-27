@@ -1,6 +1,6 @@
 {
-  "name": "mac-wifi-disk",
-  "identifier": "com.zakiego.macwifidisk",
+  "name": "mac-wifi",
+  "identifier": "com.zakiego.macwifi",
   "version": "0.1.0",
   "out": "build",
   "ios": {

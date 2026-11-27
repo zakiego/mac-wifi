@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"mac-wifi-disk/internal/collect"
+	"mac-wifi/internal/collect"
 )
 
 // app is the state the window shows. The view reads it on the main thread;
