@@ -1,4 +1,4 @@
-// Package collect gathers Wi-Fi and disk information on macOS by running
+// Package collect gathers Wi-Fi information on macOS by running
 // system command-line tools and parsing their output. It uses no cgo.
 //
 // Every parser takes raw command output, so tests run against captured

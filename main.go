@@ -14,9 +14,8 @@ import (
 )
 
 const (
-	wifiEvery   = 5 * time.Second
-	pingEvery   = 3 // ping on every third Wi-Fi refresh (15 s)
-	volumeEvery = 30 * time.Second
+	wifiEvery = 5 * time.Second
+	pingEvery = 3 // ping on every third Wi-Fi refresh (15 s)
 )
 
 // debug logs each refresh to stderr when MAC_WIFI_DISK_DEBUG is set, to
@@ -24,26 +23,22 @@ const (
 var debug = os.Getenv("MAC_WIFI_DISK_DEBUG") != ""
 
 func main() {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		log.Fatal(err)
-	}
+	col := collect.NewCollector(nil)
+
 	var win *mygo.Window
-	a := newApp(home, func(fn func()) { win.Update(fn) })
+	a := newApp(func(fn func()) { win.Update(fn) })
 
 	mygo.App.WhenReady(func() {
 		win = mygo.NewWindow(mygo.WindowOptions{
-			Title:     "mac-wifi-disk",
-			Width:     560,
-			Height:    660,
-			MinWidth:  420,
+			Title:     "Wi-Fi",
+			Width:     520,
+			Height:    760,
+			MinWidth:  400,
 			MinHeight: 420,
 			StateKey:  "main",
 			Content:   ui.View(a.view),
 		})
-		ctx := context.Background()
-		go wifiLoop(ctx, a)
-		go volumeLoop(ctx, a)
+		go wifiLoop(context.Background(), a, col)
 	})
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)
@@ -52,9 +47,8 @@ func main() {
 
 // wifiLoop refreshes Wi-Fi every few seconds and pings now and then. Runs
 // in its own goroutine and touches a only inside a.post, on the main thread.
-func wifiLoop(ctx context.Context, a *app) {
+func wifiLoop(ctx context.Context, a *app, col *collect.Collector) {
 	post := a.post
-	col := collect.NewCollector(nil)
 	for i := 0; ; i++ {
 		rctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 		w, err := col.ReadWiFi(rctx)
@@ -72,6 +66,9 @@ func wifiLoop(ctx context.Context, a *app) {
 			a.setWiFi(w, err, at)
 			if pings != nil {
 				a.wifi.pings = pings
+			}
+			if a.onChange != nil {
+				a.onChange()
 			}
 		})
 
@@ -101,22 +98,4 @@ func pingAll(ctx context.Context, col *collect.Collector, router string) []pingR
 		log.Printf("pings: %+v", targets)
 	}
 	return targets
-}
-
-func volumeLoop(ctx context.Context, a *app) {
-	post := a.post
-	for {
-		rctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-		v, err := collect.ReadVolumes(rctx, nil)
-		cancel()
-		if debug {
-			log.Printf("volumes: %d err=%v", len(v), err)
-		}
-		post(func() { a.setVolumes(v, err) })
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(volumeEvery):
-		}
-	}
 }
