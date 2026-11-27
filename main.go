@@ -1,59 +1,109 @@
 package main
 
 import (
-	"fmt"
+	"context"
 	"log"
+	"os"
+	"sync"
+	"time"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+
+	"mac-wifi-disk/internal/collect"
 )
 
-// app is the state the window shows. Its view builds the interface from
-// it, on the main thread, whenever the window needs a frame: after input,
-// after Window.Update, and while something animates.
-type app struct {
-	name  string
-	count int
-}
-
-func (a *app) view(c *ui.Context) {
-	t := c.Theme()
-	ui.Column(c).Fill().Center().Gap(16).Padding(24).Children(func() {
-		ui.Text(c, "mac-wifi-disk").FontSize(26).Bold()
-		ui.TextInput(c, &a.name).Placeholder("Your name").Label("Name").Width(240)
-		greeting := "Hello!"
-		if a.name != "" {
-			greeting = fmt.Sprintf("Hello, %s!", a.name)
-		}
-		ui.Text(c, greeting).TextColor(t.TextMuted)
-		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-			if ui.Button(c, "−").Width(44).Clicked() {
-				a.count--
-			}
-			ui.Textf(c, "%d", a.count).FontSize(20).Width(48).TextAlign(ui.Center)
-			if ui.PrimaryButton(c, "+").Width(44).Clicked() {
-				a.count++
-			}
-		})
-	})
-}
+const (
+	wifiEvery   = 5 * time.Second
+	pingEvery   = 3 // ping on every third Wi-Fi refresh (15 s)
+	volumeEvery = 30 * time.Second
+)
 
 func main() {
-	a := &app{}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		log.Fatal(err)
+	}
+	var win *mygo.Window
+	a := newApp(home, func(fn func()) { win.Update(fn) })
+
 	mygo.App.WhenReady(func() {
-		mygo.NewWindow(mygo.WindowOptions{
+		win = mygo.NewWindow(mygo.WindowOptions{
 			Title:     "mac-wifi-disk",
-			Width:     480,
-			Height:    360,
-			MinWidth:  320,
-			MinHeight: 280,
-			// Opens where the user left it last time.
-			StateKey: "main",
-			// The window shows the interface MyGo draws, not a web page.
-			Content: ui.View(a.view),
+			Width:     560,
+			Height:    660,
+			MinWidth:  420,
+			MinHeight: 420,
+			StateKey:  "main",
+			Content:   ui.View(a.view),
 		})
+		ctx := context.Background()
+		go wifiLoop(ctx, a)
+		go volumeLoop(ctx, a)
 	})
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)
+	}
+}
+
+// wifiLoop refreshes Wi-Fi every few seconds and pings now and then. Runs
+// in its own goroutine and touches a only inside a.post, on the main thread.
+func wifiLoop(ctx context.Context, a *app) {
+	post := a.post
+	col := collect.NewCollector(nil)
+	for i := 0; ; i++ {
+		rctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+		w, err := col.ReadWiFi(rctx)
+		cancel()
+		at := time.Now()
+
+		var pings []pingResult
+		if err == nil && w.Connected && i%pingEvery == 0 {
+			pings = pingAll(ctx, col, w.Router)
+		}
+		post(func() {
+			a.setWiFi(w, err, at)
+			if pings != nil {
+				a.wifi.pings = pings
+			}
+		})
+
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(wifiEvery):
+		}
+	}
+}
+
+func pingAll(ctx context.Context, col *collect.Collector, router string) []pingResult {
+	targets := []pingResult{{Name: "Router", Host: router}, {Name: "1.1.1.1", Host: "1.1.1.1"}}
+	if router == "" {
+		targets = targets[1:]
+	}
+	var wg sync.WaitGroup
+	for i := range targets {
+		wg.Go(func() {
+			pctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+			defer cancel()
+			targets[i].RTT, targets[i].Err = col.Ping(pctx, targets[i].Host)
+		})
+	}
+	wg.Wait()
+	return targets
+}
+
+func volumeLoop(ctx context.Context, a *app) {
+	post := a.post
+	for {
+		rctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		v, err := collect.ReadVolumes(rctx, nil)
+		cancel()
+		post(func() { a.setVolumes(v, err) })
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(volumeEvery):
+		}
 	}
 }
