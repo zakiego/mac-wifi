@@ -2,7 +2,28 @@
 
 # mac-wifi
 
-A small native macOS Wi-Fi monitor: a window, a menu bar item and a CLI. It's written in Go with [MyGo](https://mygo.run) (native UI, no web view, no cgo).
+A small native macOS Wi-Fi monitor: a window, a menu bar item and a CLI. One Go binary, no cgo, no web view.
+
+## Install
+
+```bash
+curl -fsSL https://github.com/zakiego/mac-wifi/releases/latest/download/install.sh | sh
+```
+
+It downloads the latest release, checks its signature, installs `mac-wifi.app` in `/Applications` (or `~/Applications` when it can't write there) and opens it. Run it again to update. To remove the app:
+
+```bash
+curl -fsSL https://github.com/zakiego/mac-wifi/releases/latest/download/install.sh | sh -s -- --uninstall
+```
+
+To use the CLI, link the binary onto your `PATH`:
+
+```bash
+mkdir -p ~/.local/bin
+ln -sf /Applications/mac-wifi.app/Contents/MacOS/mac-wifi ~/.local/bin/mac-wifi
+```
+
+The disk image (`.dmg`) is on the [releases page](https://github.com/zakiego/mac-wifi/releases) too. Both work on Apple silicon and Intel Macs.
 
 ## What it shows
 
@@ -35,12 +56,6 @@ mac-wifi help
 
 `status` exits with 1 when Wi-Fi can't be read. Without a command, the binary opens the window and the menu bar item.
 
-From a build, the binary is inside the bundle:
-
-```bash
-build/darwin-arm64/mac-wifi.app/Contents/MacOS/mac-wifi status
-```
-
 ## How it gets the data
 
 No private APIs and no cgo. It runs the standard command-line tools and parses their output:
@@ -54,30 +69,31 @@ No private APIs and no cgo. It runs the standard command-line tools and parses t
 
 The collectors live in [`internal/collect`](internal/collect). Each parser is unit-tested against captured sample output in [`internal/collect/testdata`](internal/collect/testdata), and the CLI tests run against the same samples, so no test depends on the machine it runs on.
 
-## Build and run
+## Build from source
 
-You need Go. MyGo needs Go 1.27 or newer; with an older Go, `GOTOOLCHAIN=auto` downloads the right toolchain.
+You need Go 1.27 or newer. With an older Go, the Makefile sets `GOTOOLCHAIN=auto`, which downloads the right toolchain.
 
 ```bash
 git clone https://github.com/zakiego/mac-wifi.git
 cd mac-wifi
 
-# parsers, CLI and headless UI tests
-GOTOOLCHAIN=auto go vet ./... && GOTOOLCHAIN=auto go test ./...
-
-# run with live reload while developing
-GOTOOLCHAIN=auto go tool mygo dev
-
-# build the .app and .dmg into build/darwin-arm64/
-GOTOOLCHAIN=auto go tool mygo build -platform darwin/arm64
+make test    # parsers, CLI and headless UI tests
+make dev     # run with live reload
+make build   # build the .app and .dmg into build/darwin-arm64/
 open build/darwin-arm64/mac-wifi.app
 ```
 
-Use `-platform darwin/universal` for a build that runs on both Apple silicon and Intel Macs.
-
-The build is ad-hoc signed, not notarized. If macOS blocks a copy you downloaded, right-click the app and choose Open.
+The build is ad-hoc signed, not notarized. If macOS blocks a `.dmg` copy you downloaded in a browser, right-click the app and choose Open. The install script doesn't hit this, since `curl` sets no quarantine flag.
 
 Set `MAC_WIFI_DEBUG=1` to log each refresh to stderr. `MAC_WIFI_SHOTS=<dir> go test -run TestWorstCase .` writes worst-case renders of the window as PNGs.
+
+## Releasing
+
+1. Bump `version` in `mygo.json` and add its section to `CHANGELOG.md`.
+2. Run `make release`. It tests, builds for Apple silicon and Intel, signs the update archive and uploads everything, `install.sh` included, to a draft GitHub release.
+3. Publish the draft. The install command always fetches the latest published release.
+
+Signing needs the update key at `~/Library/Application Support/mygo/update-keys/mygo-update.key`. Keep a copy in a password manager: installs only accept archives signed with it.
 
 ## Project layout
 
