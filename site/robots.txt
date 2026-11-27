@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mac-wifi.pages.dev/sitemap.xml
+Sitemap: https://mac-wifi.zakiego.com/sitemap.xml

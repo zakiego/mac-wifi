@@ -4,6 +4,8 @@
 
 A small native macOS Wi-Fi monitor: a window, a menu bar item and a CLI. One Go binary, no cgo, no web view.
 
+Website: https://mac-wifi.zakiego.com
+
 ## Install
 
 ```bash
