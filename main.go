@@ -19,6 +19,10 @@ const (
 	volumeEvery = 30 * time.Second
 )
 
+// debug logs each refresh to stderr when MAC_WIFI_DISK_DEBUG is set, to
+// check a built app from the terminal.
+var debug = os.Getenv("MAC_WIFI_DISK_DEBUG") != ""
+
 func main() {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -56,6 +60,9 @@ func wifiLoop(ctx context.Context, a *app) {
 		w, err := col.ReadWiFi(rctx)
 		cancel()
 		at := time.Now()
+		if debug {
+			log.Printf("wifi: %+v err=%v", w, err)
+		}
 
 		var pings []pingResult
 		if err == nil && w.Connected && i%pingEvery == 0 {
@@ -90,6 +97,9 @@ func pingAll(ctx context.Context, col *collect.Collector, router string) []pingR
 		})
 	}
 	wg.Wait()
+	if debug {
+		log.Printf("pings: %+v", targets)
+	}
 	return targets
 }
 
@@ -99,6 +109,9 @@ func volumeLoop(ctx context.Context, a *app) {
 		rctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		v, err := collect.ReadVolumes(rctx, nil)
 		cancel()
+		if debug {
+			log.Printf("volumes: %d err=%v", len(v), err)
+		}
 		post(func() { a.setVolumes(v, err) })
 		select {
 		case <-ctx.Done():
