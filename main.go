@@ -11,6 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"mac-wifi/internal/collect"
+	"mac-wifi/internal/wifiname"
 )
 
 const (
@@ -63,11 +64,29 @@ func main() {
 		})
 		bar = newMenuBar(show)
 		bar.update(a.wifi)
+		useWiFiName(col)
 		go wifiLoop(context.Background(), a, col)
 	})
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// useWiFiName asks for Location access, which macOS requires before it
+// shares the network name, and lets the collector read the name in this
+// process. Without the native module the app still runs and shows
+// "Hidden network".
+func useWiFiName(col *collect.Collector) {
+	r, err := wifiname.NewReader()
+	if err != nil {
+		log.Printf("wifiname: %v", err)
+		return
+	}
+	r.RequestAccess()
+	col.SetNames(func(iface string) (string, string) {
+		n := r.Network(iface)
+		return n.SSID, n.BSSID
+	})
 }
 
 // wifiLoop refreshes Wi-Fi every few seconds and pings now and then. Runs
