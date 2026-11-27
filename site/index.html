@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mac-wifi: see how good your Mac's Wi-Fi really is</title>
+<meta name="description" content="A tiny macOS app that shows live Wi-Fi signal, channel, speed and latency in a window, the menu bar and your terminal. Free and open source.">
+<link rel="canonical" href="https://mac-wifi.pages.dev/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#08090a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mac-wifi">
+<meta property="og:title" content="See how good your Mac's Wi-Fi really is">
+<meta property="og:description" content="Live signal, channel, speed and latency in a window, the menu bar and your terminal.">
+<meta property="og:url" content="https://mac-wifi.pages.dev/">
+<meta property="og:image" content="https://mac-wifi.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="mac-wifi: the app window showing signal, connection and latency, next to the install command">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="See how good your Mac's Wi-Fi really is">
+<meta name="twitter:description" content="Live signal, channel, speed and latency in a window, the menu bar and your terminal.">
+<meta name="twitter:image" content="https://mac-wifi.pages.dev/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"mac-wifi","operatingSystem":"macOS","applicationCategory":"UtilitiesApplication","description":"Live Wi-Fi signal, channel, speed and latency in a window, the menu bar and the terminal.","url":"https://mac-wifi.pages.dev/","downloadUrl":"https://github.com/zakiego/mac-wifi/releases/latest","softwareVersion":"0.1.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/zakiego/mac-wifi"}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,510;14..32,590&display=swap" rel="stylesheet">
+<script type="module" src="https://ui-sdk.dev/web.js"></script>
+<style>
+:root {
+  --bg: #08090a;
+  --l1: #0f1011;
+  --l2: #141516;
+  --fill: #1c1c1f;
+  --text: #f7f8f8;
+  --text-2: #d0d6e0;
+  --muted: #8a8f98;
+  --faint: #62666d;
+  --border: #23252a;
+  --border-2: #34343a;
+  --hair: rgba(255, 255, 255, 0.08);
+  --accent: #5e6ad2;
+  --focus: #5e69d1;
+  --green: #27a644;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.6 Inter, "SF Pro Display", -apple-system, system-ui, sans-serif;
+  font-feature-settings: "cv01", "ss03";
+  letter-spacing: -0.011em;
+}
+::selection { background: color-mix(in lch, #5e6ad2, black 10%); color: #fff; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* Nav */
+nav { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 510; font-size: 15px; }
+.brand img { width: 22px; height: 22px; border-radius: 6px; }
+.navlink { font-size: 13px; color: var(--muted); padding: 6px 10px; border-radius: 999px; transition: color 120ms ease-out, background-color 120ms ease-out; }
+@media (hover: hover) { .navlink:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); } }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 56px; align-items: center; padding: 56px 0 96px; }
+h1 {
+  margin: 0 0 20px -2px;
+  font-size: clamp(40px, 5.2vw, 60px);
+  line-height: 1.04;
+  font-weight: 510;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+h1 .w { display: inline-block; }
+.lead { margin: 0 0 32px; font-size: 18px; line-height: 1.55; color: var(--muted); max-width: 30em; text-wrap: pretty; }
+.lead b { color: var(--text-2); font-weight: 400; }
+
+/* Install command */
+.cmd {
+  position: relative;
+  background: var(--l1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font: 13px/1.6 var(--mono);
+  color: var(--text-2);
+}
+.cmd .spacer { float: right; width: 40px; height: 24px; }
+.cmd code { white-space: pre-wrap; word-break: break-all; }
+.cmd .prompt { color: var(--muted); user-select: none; }
+.copy {
+  position: absolute; top: 9px; right: 9px;
+  width: 32px; height: 32px; border-radius: 999px;
+  display: grid; place-items: center;
+  background: var(--fill); border: 1px solid var(--border-2); color: var(--text-2);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 120ms ease-out;
+}
+@media (hover: hover) { .copy:hover { background: #28282c; } }
+.copy:active { transform: scale(0.97); }
+.copy svg { width: 15px; height: 15px; }
+.copy .ok { display: none; color: var(--green); }
+.copy[data-copied] .ok { display: block; animation: pop 250ms var(--ease-out); }
+.copy[data-copied] .clip { display: none; }
+@keyframes pop { from { transform: scale(0.8); opacity: 0; } }
+.meta { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.meta a { color: var(--text-2); transition: filter 150ms ease-out; }
+@media (hover: hover) { .meta a:hover { filter: brightness(1.3); } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Stage */
+.stage {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background-color: #0b0c0d;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 16px 16px;
+  padding: 0 0 28px;
+  overflow: hidden;
+  min-height: 560px;
+}
+.menubar {
+  height: 30px; padding: 0 14px;
+  display: flex; align-items: center; justify-content: flex-end; gap: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--hair);
+  font-size: 12.5px; color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.tray { display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 5px; background: rgba(255, 255, 255, 0.12); color: var(--text); }
+.tray svg { width: 15px; height: 15px; }
+.tray svg rect { fill: currentColor; opacity: 0.28; }
+.tray svg rect.on { opacity: 1; }
+.clock { color: var(--muted); }
+.win {
+  position: relative; z-index: 1;
+  width: 300px; margin: 34px 0 0 36px;
+  border-radius: 12px; overflow: hidden;
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.titlebar { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: #1b1b1e; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.titlebar i { width: 11px; height: 11px; border-radius: 50%; background: #3a3a3e; }
+.titlebar span { flex: 1; text-align: center; margin-right: 40px; font-size: 12px; color: var(--muted); }
+.win img { display: block; width: 100%; height: auto; }
+.term {
+  position: absolute; z-index: 2; right: 28px; bottom: 28px;
+  width: min(360px, 62%);
+  border-radius: 12px; overflow: hidden;
+  background: rgba(15, 16, 17, 0.92);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+.term .titlebar { background: transparent; }
+.term pre { margin: 0; padding: 12px 14px 14px; height: 150px; overflow: hidden; font: 11.5px/1.75 var(--mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.term .p { color: var(--muted); }
+.term .good { color: #4cb782; }
+.term .fair { color: #f0bf00; }
+
+/* Features */
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--hair); }
+.features div { padding: 28px 28px 32px 0; }
+.features div + div { padding-left: 28px; border-left: 1px solid var(--hair); }
+.features h2 { margin: 0 0 6px; font-size: 15px; font-weight: 510; letter-spacing: -0.011em; }
+.features p { margin: 0; color: var(--muted); }
+.features code { font: 0.88em var(--mono); color: var(--text-2); font-feature-settings: normal; letter-spacing: 0; }
+.cmd, .term pre { font-feature-settings: normal; letter-spacing: 0; }
+footer { padding: 40px 0 56px; display: flex; justify-content: space-between; gap: 16px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--hair); margin-top: 24px; }
+footer a { color: var(--text-2); transition: filter 150ms ease-out; }
+@media (hover: hover) { footer a:hover { filter: brightness(1.3); } }
+
+/* Headline entrance: word groups clear from a blur, once, after fonts load */
+@media (prefers-reduced-motion: no-preference) {
+  .js h1 .w { opacity: 0; filter: blur(10px); transform: translateY(20%); }
+  .js.ready h1 .w { opacity: 1; filter: none; transform: none; transition: opacity 1000ms cubic-bezier(.25,.1,.25,1), filter 1000ms cubic-bezier(.25,.1,.25,1), transform 1000ms cubic-bezier(.25,.1,.25,1); transition-delay: calc(var(--i) * 40ms); }
+}
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 32px 0 64px; }
+  .stage { min-height: 0; padding-bottom: 20px; }
+  .win { width: min(300px, calc(100% - 40px)); margin: 24px auto 0; }
+  .term { position: relative; right: auto; bottom: auto; width: calc(100% - 40px); margin: -56px auto 0; }
+  .features { grid-template-columns: minmax(0, 1fr); }
+  .features div, .features div + div { padding: 20px 0; border-left: 0; }
+  .features div + div { border-top: 1px solid var(--hair); }
+}
+@media (max-width: 480px) {
+  .wrap { padding: 0 16px; }
+  .lead { font-size: 16px; }
+  .menubar .clock { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="22" height="22">mac-wifi</a>
+    <a class="navlink" href="https://github.com/zakiego/mac-wifi">GitHub ↗</a>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1><span class="w" style="--i:0">See how good</span> <span class="w" style="--i:1">your Mac's Wi-Fi</span> <span class="w" style="--i:2">really is</span></h1>
+        <p class="lead"><b>Live signal, channel, speed and latency</b> in a window, the menu bar and your terminal.</p>
+        <div class="cmd">
+          <span class="spacer" aria-hidden="true"></span>
+          <code><span class="prompt">$ </span><span id="cmd">curl -fsSL https://github.com/zakiego/mac-wifi/releases/latest/download/install.sh | sh</span></code>
+          <ui-button id="copy-btn"><button class="copy" aria-label="Copy install command">
+            <svg class="clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </button></ui-button>
+        </div>
+        <p class="meta">Apple silicon and Intel · Or get the <a href="https://github.com/zakiego/mac-wifi/releases/latest">disk image</a></p>
+        <p class="sr" role="status" id="copy-status"></p>
+      </div>
+
+      <div class="stage" aria-label="mac-wifi showing a live signal in the window, the menu bar and the terminal" role="img">
+        <div class="menubar" aria-hidden="true">
+          <span class="tray">
+            <svg viewBox="0 0 16 16" id="bars"><rect x="1" y="11" width="3" height="4" rx=".5"/><rect x="5" y="8" width="3" height="7" rx=".5"/><rect x="9" y="5" width="3" height="10" rx=".5"/><rect x="13" y="2" width="3" height="13" rx=".5"/></svg>
+            <span id="tray-rssi">-58 dBm</span>
+          </span>
+          <span class="clock">Fri 9:41</span>
+        </div>
+        <div class="win" aria-hidden="true">
+          <div class="titlebar"><i></i><i></i><i></i><span>Wi-Fi</span></div>
+          <img src="/app.webp" alt="" width="880" height="1390">
+        </div>
+        <div class="term" aria-hidden="true">
+          <div class="titlebar"><i></i><i></i><i></i><span>mac-wifi watch</span></div>
+          <pre id="term"><span class="p">$ </span>mac-wifi watch
+</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" aria-label="Where it shows">
+      <div><h2>Window</h2><p>Signal, noise, channel, rate and latency at a glance.</p></div>
+      <div><h2>Menu bar</h2><p>Bars and dBm always in view, details one click away.</p></div>
+      <div><h2>Terminal</h2><p><code>mac-wifi status --json</code> for scripts, <code>watch</code> for walks.</p></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Free and open source</span>
+    <a href="https://github.com/zakiego/mac-wifi">Source on GitHub ↗</a>
+  </footer>
+</div>
+
+<script>
+document.documentElement.classList.add("js");
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() =>
+  requestAnimationFrame(() => document.documentElement.classList.add("ready")));
+
+// Copy the install command.
+const btn = document.getElementById("copy-btn");
+const status = document.getElementById("copy-status");
+const inner = btn.querySelector("button");
+btn.addEventListener("action", (e) => {
+  const done = navigator.clipboard.writeText(document.getElementById("cmd").textContent).then(() => {
+    inner.setAttribute("data-copied", "");
+    status.textContent = "Copied";
+    setTimeout(() => { inner.removeAttribute("data-copied"); status.textContent = ""; }, 1600);
+  });
+  e.detail?.waitUntil?.(done);
+});
+
+// The demo: a signal that drifts, shown in the menu bar and the terminal.
+const tray = document.getElementById("tray-rssi");
+const bars = document.querySelectorAll("#bars rect");
+const term = document.getElementById("term");
+const lines = [];
+let rssi = -58, t = new Date(2026, 10, 28, 9, 41, 0);
+const quality = (r) => r >= -55 ? "Excellent" : r >= -67 ? "Good" : r >= -75 ? "Fair" : "Poor";
+const lit = (r) => r >= -55 ? 4 : r >= -67 ? 3 : r >= -75 ? 2 : 1;
+const pad = (n) => String(n).padStart(2, "0");
+function tick() {
+  rssi = Math.max(-72, Math.min(-52, rssi + Math.round((Math.random() - 0.5) * 6)));
+  t = new Date(t.getTime() + 5000);
+  tray.textContent = `${rssi} dBm`;
+  bars.forEach((b, i) => b.classList.toggle("on", i < lit(rssi)));
+  const q = quality(rssi);
+  const cls = q === "Fair" ? "fair" : "good";
+  lines.push(`${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}  ${String(rssi).padStart(4)} dBm  <span class="${cls}">${q.padEnd(9)}</span>  149 · 5 GHz`);
+  if (lines.length > 6) lines.shift();
+  term.innerHTML = '<span class="p">$ </span>mac-wifi watch\n' + lines.join("\n");
+}
+tick(); tick(); tick();
+setInterval(tick, 2200);
+</script>
+</body>
+</html>
