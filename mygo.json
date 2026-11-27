@@ -8,5 +8,9 @@
   },
   "android": {
     "minSdk": 26
+  },
+  "updates": {
+    "publicKey": "iSkrzJlhr8XK3G/9wMDbP1KDadALU+nrLxFyrdIfvDI=",
+    "github": "zakiego/mac-wifi"
   }
 }
