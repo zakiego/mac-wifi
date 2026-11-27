@@ -36,7 +36,7 @@ Refreshed every 5 seconds, with latency checked every 15:
 - Interface IP address and router IP
 - Ping latency to the router and to 1.1.1.1
 
-macOS hides the SSID and BSSID from apps without Location Services access. The app then shows "Hidden network" and "hidden by macOS" instead of failing.
+macOS hides the SSID and BSSID from apps without Location Services access, so the app asks for it on first launch. It only uses that access to read the network name, never your location. If you decline, the app shows "Hidden network" and "hidden by macOS" instead of failing. You can turn it on later in System Settings > Privacy & Security > Location Services. The `mac-wifi` CLI runs under your terminal's permission, so it still shows the name as hidden.
 
 ## Menu bar
 
