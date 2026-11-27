@@ -183,6 +183,47 @@ func TestReadWiFiRedacted(t *testing.T) {
 	}
 }
 
+func TestReadWiFiNameSource(t *testing.T) {
+	// With Location access the app reads the name itself, so the redacted
+	// tool output doesn't hide it.
+	c := NewCollector(fakeRunner(t, map[string]string{
+		"networksetup -listallhardwareports":      "hardwareports.txt",
+		"system_profiler SPAirPortDataType -json": "airport_redacted.json",
+		"ipconfig getsummary en1":                 "ipconfig_redacted.txt",
+	}))
+	c.SetNames(func(iface string) (string, string) {
+		if iface != "en1" {
+			t.Errorf("iface = %q", iface)
+		}
+		return "1000Dinar_plus", "aa:bb:cc:dd:ee:ff"
+	})
+	w, err := c.ReadWiFi(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w.SSID != "1000Dinar_plus" || w.SSIDHidden || w.BSSID != "aa:bb:cc:dd:ee:ff" || w.BSSIDHidden {
+		t.Errorf("names: %+v", w)
+	}
+}
+
+func TestReadWiFiNameSourceDenied(t *testing.T) {
+	// Without access the source returns nothing and the name stays hidden.
+	c := NewCollector(fakeRunner(t, map[string]string{
+		"networksetup -listallhardwareports":      "hardwareports.txt",
+		"system_profiler SPAirPortDataType -json": "airport_redacted.json",
+		"ipconfig getsummary en1":                 "ipconfig_redacted.txt",
+		"networksetup -getairportnetwork en1":     "!You are not associated with an AirPort network.\n",
+	}))
+	c.SetNames(func(string) (string, string) { return "", "" })
+	w, err := c.ReadWiFi(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !w.SSIDHidden || !w.BSSIDHidden || w.SSID != "" {
+		t.Errorf("names: %+v", w)
+	}
+}
+
 func TestReadWiFiFallbacks(t *testing.T) {
 	// ipconfig getsummary fails, so the IP and router come from getifaddr
 	// and the default route.

@@ -28,7 +28,8 @@ func ExecRunner(ctx context.Context, name string, args ...string) ([]byte, error
 // Collector reads Wi-Fi state. The zero value is not usable; use
 // NewCollector.
 type Collector struct {
-	run Runner
+	run   Runner
+	names NameSource
 
 	mu    sync.Mutex
 	iface string
@@ -42,6 +43,16 @@ func NewCollector(run Runner) *Collector {
 	}
 	return &Collector{run: run}
 }
+
+// NameSource reads the SSID and BSSID of an interface in the app's own
+// process, which macOS lets see them once it has Location access. Empty
+// values mean it couldn't.
+type NameSource func(iface string) (ssid, bssid string)
+
+// SetNames makes ReadWiFi ask src for the network name before the
+// command-line tools, whose output macOS redacts. Call it before the first
+// ReadWiFi.
+func (c *Collector) SetNames(src NameSource) { c.names = src }
 
 // WiFiInterface returns the BSD name of the Wi-Fi port, looked up once.
 func (c *Collector) WiFiInterface(ctx context.Context) (string, error) {
@@ -83,6 +94,11 @@ func (c *Collector) ReadWiFi(ctx context.Context) (WiFi, error) {
 		return w, nil
 	}
 
+	if c.names != nil {
+		ssid, bssid := c.names(iface)
+		setName(&w.SSID, &w.SSIDHidden, ssid)
+		setName(&w.BSSID, &w.BSSIDHidden, bssid)
+	}
 	if out, err := c.run(ctx, "ipconfig", "getsummary", iface); err == nil {
 		ParseIPConfigSummary(string(out)).Apply(&w)
 	}

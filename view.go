@@ -46,7 +46,7 @@ func (a *app) wifiView(c *ui.Context) {
 			ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(2).Children(func() {
 				name := ui.Text(c, title).FontSize(18).Bold().Role(ui.RoleHeading).Level(1)
 				if w.SSIDHidden {
-					name.Tooltip("macOS hides the name from apps without Location access")
+					name.Tooltip("macOS hides the name from apps without Location access. Allow mac-wifi in System Settings > Privacy & Security > Location Services.")
 				}
 				ui.Text(c, strings.Join(nonEmpty(w.Interface, w.Security), " · ")).TextColor(t.TextMuted)
 			})
