@@ -26,7 +26,15 @@ func main() {
 	col := collect.NewCollector(nil)
 
 	var win *mygo.Window
+	var bar *menuBar
 	a := newApp(func(fn func()) { win.Update(fn) })
+	// The menu bar item follows every refresh, on the main thread.
+	a.onChange = func() { bar.update(a.wifi) }
+
+	// Closing the window hides it; the menu bar item and the Dock icon
+	// bring it back. Quit (menu, Cmd-Q) still closes it.
+	var quitting bool
+	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) { quitting = true })
 
 	mygo.App.WhenReady(func() {
 		win = mygo.NewWindow(mygo.WindowOptions{
@@ -38,6 +46,20 @@ func main() {
 			StateKey:  "main",
 			Content:   ui.View(a.view),
 		})
+		show := func() { win.Show(); win.Focus() }
+		win.OnClose(func(e *mygo.CloseEvent) {
+			if !quitting {
+				e.PreventDefault()
+				win.Hide()
+			}
+		})
+		mygo.App.OnActivate(func(hasVisibleWindows bool) {
+			if !hasVisibleWindows {
+				show()
+			}
+		})
+		bar = newMenuBar(show)
+		bar.update(a.wifi)
 		go wifiLoop(context.Background(), a, col)
 	})
 	if err := mygo.App.Run(); err != nil {
