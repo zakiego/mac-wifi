@@ -24,6 +24,9 @@ var debug = os.Getenv("MAC_WIFI_DISK_DEBUG") != ""
 
 func main() {
 	col := collect.NewCollector(nil)
+	if code, ok := runCLI(os.Args[1:], os.Stdout, os.Stderr, col); ok {
+		os.Exit(code)
+	}
 
 	var win *mygo.Window
 	var bar *menuBar
