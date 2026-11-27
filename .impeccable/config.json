@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-27T18:36:57.914Z",
+        "reason": "Claude: TASTE.md Linear reference names Inter as the type for marketing pages"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-11-27T18:37:24.094Z",
+        "reason": "Claude: every hit is faux macOS chrome (menu bar, tray item, window and terminal title bars, flush screenshot) or hairline feature columns per TASTE.md Linear reference"
+      }
+    ]
+  }
+}
