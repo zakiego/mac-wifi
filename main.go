@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/plugins/updater/native"
 	"github.com/egoist/mygo/ui"
 
 	"mac-wifi/internal/collect"
@@ -29,6 +30,9 @@ func main() {
 		os.Exit(code)
 	}
 
+	// The update window, and a check in the background after launch.
+	mygo.Use(native.Plugin)
+
 	var win *mygo.Window
 	var bar *menuBar
 	a := newApp(func(fn func()) { win.Update(fn) })
@@ -41,6 +45,7 @@ func main() {
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) { quitting = true })
 
 	mygo.App.WhenReady(func() {
+		mygo.App.SetMenu(appMenu())
 		win = mygo.NewWindow(mygo.WindowOptions{
 			Title:     "Wi-Fi",
 			Width:     520,
