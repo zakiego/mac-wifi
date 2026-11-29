@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in mac-wifi doesn't work the way the docs say it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found a security problem? Don't open an issue. See SECURITY.md for how to report it privately.
+        Replace your network name, BSSID and IP addresses with made-up ones in anything you paste below.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps or commands that shows the problem.
+      placeholder: |
+        1. Open mac-wifi
+        2. Turn Wi-Fi off
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "The mac-wifi version (mac-wifi, About mac-wifi), your macOS version, and Apple silicon or Intel"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Window
+        - Menu bar
+        - CLI
+        - Install or updates
+        - Docs or site
+        - Other
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Output of `MAC_WIFI_DEBUG=1` or `mac-wifi status --json`, with names and addresses replaced
+      render: text
