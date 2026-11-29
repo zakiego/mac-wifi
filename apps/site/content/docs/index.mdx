@@ -1,0 +1,42 @@
+---
+title: Quick start
+description: Install mac-wifi and read your Wi-Fi signal in under a minute.
+---
+
+Paste this into Terminal:
+
+```bash
+curl -fsSL https://github.com/zakiego/mac-wifi/releases/latest/download/install.sh | sh
+```
+
+It downloads the latest release, checks its signature, installs `mac-wifi.app` in `/Applications` (or `~/Applications` when it can't write there) and opens it. It works on Apple silicon and Intel Macs.
+
+On first launch the app asks for Location Services. macOS only shows the network name to apps that have it, and mac-wifi only uses it to read that name. Say no and everything else still works, with the name shown as "Hidden network".
+
+The window shows your signal right away, and the menu bar gets a signal item like `-58 dBm`.
+
+## Update
+
+Run the same command again. The app also checks for updates in the background, and Check for Updates in the mac-wifi menu checks right away.
+
+## The terminal command
+
+To use `mac-wifi` from the terminal, link the app's binary onto your `PATH`:
+
+```bash
+mkdir -p ~/.local/bin
+ln -sf /Applications/mac-wifi.app/Contents/MacOS/mac-wifi ~/.local/bin/mac-wifi
+mac-wifi status
+```
+
+See [CLI](/docs/cli) for every command.
+
+## The disk image
+
+The `.dmg` is on the [releases page](https://github.com/zakiego/mac-wifi/releases/latest) too. The app is ad-hoc signed, not notarized, so macOS may block a copy you downloaded in a browser. Right-click the app and choose Open. The install command doesn't hit this, since `curl` sets no quarantine flag.
+
+## Uninstall
+
+```bash
+curl -fsSL https://github.com/zakiego/mac-wifi/releases/latest/download/install.sh | sh -s -- --uninstall
+```

@@ -1,0 +1,38 @@
+---
+title: Changelog
+description: Every mac-wifi release, newest first.
+---
+
+mac-wifi uses [semantic versioning](https://semver.org). Each release is a git tag `vX.Y.Z` on `main`. The app shows yours under mac-wifi, About mac-wifi.
+
+- While the version starts with `0.`, a minor bump (`0.2.0`) adds features or changes behavior. A patch bump (`0.1.1`) only fixes things.
+- From `1.0.0` on, a major bump means you have to do something when you upgrade, and the release notes say what.
+- Each release groups its changes by feature. Changes that need action from you on upgrade come first, under "Breaking".
+- Each entry ends with the PR that made it. The first release, `0.1.0`, sums up what existed before this changelog did, so its entries have no link.
+
+## Unreleased
+
+### Site
+
+- Added: Docs with a quick start, every number the app shows, the menu bar, the CLI, where the data comes from and this changelog.
+
+## 0.2.0 (2026-11-28)
+
+### App
+
+- Fixed: The window shows the real network name instead of "Hidden network" once Location Services is allowed. ([#1](https://github.com/zakiego/mac-wifi/pull/1))
+
+### Install and updates
+
+- Added: Check for Updates in the app menu, plus a check in the background after launch. ([#2](https://github.com/zakiego/mac-wifi/pull/2))
+
+## 0.1.0 (2026-11-28)
+
+### App
+
+- Added: A Wi-Fi window with the network, signal, channel, band, transmit rate, BSSID, IP, router and latency, refreshed every 5 seconds.
+- Added: A menu bar item with signal bars, the RSSI and a menu of the details.
+
+### CLI
+
+- Added: `mac-wifi status`, `status --json` and `watch` from the terminal.

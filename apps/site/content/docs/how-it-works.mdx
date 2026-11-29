@@ -1,0 +1,27 @@
+---
+title: How it gets the data
+description: Which macOS tools mac-wifi runs, and what it reads from each one.
+---
+
+No private APIs and no cgo. mac-wifi runs the command-line tools that ship with macOS and parses what they print:
+
+| Data | Source |
+| --- | --- |
+| Wi-Fi interface name | `networksetup -listallhardwareports` |
+| Signal, channel, rate, security | `system_profiler SPAirPortDataType -json` |
+| Network name, BSSID, IP, router | `ipconfig getsummary <interface>`, falling back to `networksetup -getairportnetwork`, `ipconfig getifaddr` and `route -n get default` |
+| Latency | `ping -c 3` to the router and to 1.1.1.1 |
+
+Nothing leaves your Mac except those pings and the update check against GitHub Releases.
+
+## Debugging
+
+Set `MAC_WIFI_DEBUG=1` to log each refresh to stderr:
+
+```bash
+MAC_WIFI_DEBUG=1 /Applications/mac-wifi.app/Contents/MacOS/mac-wifi
+```
+
+## Tests
+
+Each parser is tested against captured output in `internal/collect/testdata`, and the CLI tests run against the same samples, so no test depends on the Mac it runs on. See the [repo](https://github.com/zakiego/mac-wifi) to build it yourself.

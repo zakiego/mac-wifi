@@ -1,3 +1,11 @@
 /build/
 /.mygo/
 mygo_windows_*.syso
+
+# Node and the site
+node_modules/
+.next/
+out/
+.source/
+*.tsbuildinfo
+next-env.d.ts
