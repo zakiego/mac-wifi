@@ -81,8 +81,8 @@ func (a *app) wifiView(c *ui.Context) {
 		row(c, "Channel", channelText(w.Channel, w.Band, w.ChannelWidth))
 		row(c, "Tx rate", txRateText(w.TxRate))
 		row(c, "BSSID", bssid)
-		row(c, "IP address", orDash(w.IP))
-		row(c, "Router", orDash(w.Router))
+		row(c, "IP address", orUnknown(w.IP))
+		row(c, "Router", orUnknown(w.Router))
 	})
 
 	if len(a.wifi.pings) > 0 {
@@ -127,21 +127,21 @@ func stat(c *ui.Context, label, value string) {
 
 func channelText(ch int, band, width string) string {
 	if ch == 0 {
-		return "—"
+		return "unknown"
 	}
 	return strings.Join(nonEmpty(fmt.Sprint(ch), band, width), " · ")
 }
 
 func txRateText(rate int) string {
 	if rate == 0 {
-		return "—"
+		return "unknown"
 	}
 	return fmt.Sprintf("%d Mbps", rate)
 }
 
-func orDash(s string) string {
+func orUnknown(s string) string {
 	if s == "" {
-		return "—"
+		return "unknown"
 	}
 	return s
 }
