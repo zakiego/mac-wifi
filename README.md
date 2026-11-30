@@ -4,6 +4,9 @@ A small native macOS Wi-Fi monitor: a window, a menu bar item and a CLI. One Go 
 
 [Website](https://mac-wifi.zakiego.com) · [Docs](https://mac-wifi.zakiego.com/docs) · [Changelog](https://mac-wifi.zakiego.com/docs/changelog)
 
+> [!NOTE]
+> mac-wifi is experimental and still early. Things may change between releases, and a reading can be off now and then.
+
 ![mac-wifi: the app window showing signal, connection and latency, next to the install command](site/og.png)
 
 It reads the same tools you'd run by hand (`system_profiler`, `ipconfig`, `ping`) and shows the answer in three places: a window, the menu bar and your terminal. Nothing leaves your Mac except the pings and the update check.
