@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest something mac-wifi should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: The problem or the situation, before any solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like mac-wifi to do
+      description: How you picture it working. Keep in mind it reads only what the standard macOS tools print, with no private APIs.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead

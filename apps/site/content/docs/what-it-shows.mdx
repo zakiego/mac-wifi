@@ -1,0 +1,35 @@
+---
+title: What it shows
+description: Every number in the window, and what counts as a good signal.
+---
+
+The window refreshes every 5 seconds, and checks latency every 15.
+
+| Row | What it is |
+| --- | --- |
+| Network name and BSSID | The network you're on and the access point you're talking to |
+| RSSI | How strong the signal is at your Mac, in dBm. Closer to 0 is stronger |
+| Noise | The background noise on the channel, in dBm |
+| SNR | Signal minus noise, in dB. Higher is better |
+| Channel | The channel number, the band (2.4, 5 or 6 GHz) and the channel width |
+| Tx rate | The speed your Mac is sending at right now |
+| Security and PHY mode | For example WPA2 Personal and 802.11ax |
+| IP address and router | Your Mac's address on the network and the router's |
+| Latency | Ping time to the router and to 1.1.1.1 |
+
+## Signal quality
+
+The label and the meter follow the RSSI:
+
+| RSSI | Label |
+| --- | --- |
+| -55 dBm or stronger | Excellent |
+| -56 to -67 dBm | Good |
+| -68 to -75 dBm | Fair |
+| Weaker than -75 dBm | Poor |
+
+A router ping that's much slower than usual, or a 1.1.1.1 ping with no reply while the router answers, points at the line from your router to the internet rather than the Wi-Fi.
+
+## Hidden network names
+
+macOS hides the network name and BSSID from apps without Location Services access. The app asks for it on first launch and only uses it to read the name, never your location. Without it, the window shows "Hidden network" and "hidden by macOS" instead of failing. Turn it on later in System Settings, Privacy & Security, Location Services.

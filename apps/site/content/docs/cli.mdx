@@ -1,0 +1,60 @@
+---
+title: CLI
+description: Read your Wi-Fi from the terminal, once or on a loop, as text or JSON.
+---
+
+The app's binary is also a command. Link it onto your `PATH` first, as the [quick start](/docs#the-terminal-command) shows.
+
+```bash
+mac-wifi status            # print the details and exit
+mac-wifi status --json     # machine-readable
+mac-wifi status --no-ping  # skip the latency checks
+mac-wifi watch --every 5s  # one line per refresh until Ctrl-C
+mac-wifi help
+```
+
+Without a command, the binary opens the window and the menu bar item.
+
+## watch
+
+`watch` prints one line per refresh: the time, the RSSI, the quality, the channel and the transmit rate. Carry your laptop around the house with it running to find the weak spots.
+
+```text
+09:41:05   -58 dBm  Good       149 · 5 GHz · 80 MHz      866 Mbps
+09:41:10   -61 dBm  Good       149 · 5 GHz · 80 MHz      780 Mbps
+09:41:15   -70 dBm  Fair       149 · 5 GHz · 80 MHz      390 Mbps
+```
+
+`--every` takes a Go duration like `2s` or `1m`, and never goes below one second.
+
+## status --json
+
+```json
+{
+  "connected": true,
+  "power_off": false,
+  "interface": "en0",
+  "ssid": null,
+  "ssid_hidden": true,
+  "bssid": null,
+  "rssi_dbm": -58,
+  "noise_dbm": -97,
+  "snr_db": 39,
+  "quality": "Good",
+  "channel": 149,
+  "band": "5 GHz",
+  "channel_width": "80 MHz",
+  "tx_rate_mbps": 866,
+  "security": "WPA2 Personal",
+  "ip": "192.168.1.20",
+  "router": "192.168.1.1"
+}
+```
+
+Fields with no value are left out, and `latency_ms` is added when the pings ran.
+
+The CLI runs under your terminal's permission rather than the app's, so it shows the network name as hidden even when the app can see it.
+
+## Exit codes
+
+`status` exits with 0 when it read the Wi-Fi state and 1 when it couldn't, so a script can tell the two apart.

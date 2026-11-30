@@ -42,10 +42,10 @@ func summaryLines(s wifiState) [][2]string {
 		{"Signal", signalText(w)},
 		{"Channel", channelText(w.Channel, w.Band, w.ChannelWidth)},
 		{"Tx rate", txRateText(w.TxRate)},
-		{"Security", orDash(w.Security)},
-		{"BSSID", orDash(bssid)},
-		{"IP address", orDash(w.IP)},
-		{"Router", orDash(w.Router)},
+		{"Security", orUnknown(w.Security)},
+		{"BSSID", orUnknown(bssid)},
+		{"IP address", orUnknown(w.IP)},
+		{"Router", orUnknown(w.Router)},
 	}
 	for _, p := range s.pings {
 		lines = append(lines, [2]string{p.Name + " ping", pingText(p)})
@@ -55,7 +55,7 @@ func summaryLines(s wifiState) [][2]string {
 
 func signalText(w collect.WiFi) string {
 	if w.RSSI == 0 {
-		return "—"
+		return "unknown"
 	}
 	s := fmt.Sprintf("%d dBm, %s", w.RSSI, w.SignalQuality())
 	if w.SNR() != 0 {

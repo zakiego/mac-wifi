@@ -73,7 +73,7 @@ func TestWorstCase(t *testing.T) {
 				tt.Frame()
 				shoot(t, tt, "wifi-"+name)
 				insideWindow(t, tt, width, "Wiśniewska-Kowalczyk Home 5GHz", "en1 · WPA2/WPA3 Enterprise",
-					"233 · 6 GHz · 320 MHz", "5764 Mbps", "—", "no reply", "Poor")
+					"233 · 6 GHz · 320 MHz", "5764 Mbps", "unknown", "no reply", "Poor")
 				if tt.HasText("Noise") {
 					t.Error("Noise shown although it's unknown")
 				}
